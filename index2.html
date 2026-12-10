@@ -1,0 +1,24 @@
+  var dernierResultat = [];
+
+  function cellule(v) {
+    return "\"" + String(v).replace(/"/g, "\"\"") + "\"";
+  }
+
+  function telecharger() {
+    if (!dernierResultat.length) return;
+    var entete = ["Nom", "Poste", "Arrivée", "Délai (jours)", "Éléments manquants", "Statut", "Action"];
+    var lignes = [entete.map(cellule).join(";")];
+    dernierResultat.forEach(function (r) {
+      lignes.push([r.nom, r.poste, formatDate(r.date), r.jours, r.manquants.join(", "), r.statut, r.action]
+        .map(cellule).join(";"));
+    });
+    var contenu = "\uFEFF" + lignes.join("\r\n");
+    var blob = new Blob([contenu], { type: "text/csv;charset=utf-8" });
+    var lien = document.createElement("a");
+    lien.href = URL.createObjectURL(blob);
+    lien.download = "suivi-arrivees-" + iso(new Date()) + ".csv";
+    document.body.appendChild(lien);
+    lien.click();
+    document.body.removeChild(lien);
+    setTimeout(function () { URL.revokeObjectURL(lien.href); }, 1000);
+  }
